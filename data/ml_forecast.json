@@ -1,0 +1,67 @@
+{
+  "model_type": "random_forest",
+  "metrics": {
+    "mae": 0.851,
+    "rmse": 1.062,
+    "validation_rows": 93
+  },
+  "generated_at": "2026-04-22T18:04:46.714922+00:00",
+  "daily_forecast": [
+    {
+      "date": "2026-04-23",
+      "predicted_aqi": 112.76,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    },
+    {
+      "date": "2026-04-24",
+      "predicted_aqi": 111.91,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    },
+    {
+      "date": "2026-04-25",
+      "predicted_aqi": 111.66,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    },
+    {
+      "date": "2026-04-26",
+      "predicted_aqi": 112.71,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    },
+    {
+      "date": "2026-04-27",
+      "predicted_aqi": 110.5,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    },
+    {
+      "date": "2026-04-28",
+      "predicted_aqi": 111.13,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    },
+    {
+      "date": "2026-04-29",
+      "predicted_aqi": 111.3,
+      "category": "Unhealthy for Sensitive",
+      "action": "Limit intense outdoor activity and keep hydration high."
+    }
+  ],
+  "monthly_forecast": [
+    {
+      "label": "Apr 2026",
+      "predicted_aqi": 111.87
+    },
+    {
+      "label": "May 2026",
+      "predicted_aqi": 110.76
+    },
+    {
+      "label": "Jun 2026",
+      "predicted_aqi": 102.78
+    }
+  ]
+}

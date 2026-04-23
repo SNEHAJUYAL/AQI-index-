@@ -1,0 +1,52 @@
+{
+  "sourceChips": [
+    "Delhi Daily Dataset (2025-2026)",
+    "Delhi Hourly Dataset (2025-2026)",
+    "AQI.in style historical analysis",
+    "AccuWeather style current + daily insights"
+  ],
+  "defaultSensitivityMode": "general",
+  "manualUploadEnabled": false,
+  "csvSources": [
+    {
+      "daily": "data/delhi_aqi_daily_2025_2026.csv",
+      "hourly": "data/delhi_aqi_hourly_2025_2026.csv",
+      "ml": "data/ml_forecast.json"
+    },
+    {
+      "daily": "clean_daily.csv",
+      "hourly": "delhi_aqi_hourly_2025_2026.csv",
+      "ml": "ml_forecast.json"
+    }
+  ],
+  "riskProfiles": {
+    "general": {
+      "label": "General",
+      "aqiShift": 0,
+      "pm25Warn": 35,
+      "o3Warn": 90,
+      "no2Warn": 40
+    },
+    "children": {
+      "label": "Children",
+      "aqiShift": 25,
+      "pm25Warn": 20,
+      "o3Warn": 70,
+      "no2Warn": 25
+    },
+    "elderly": {
+      "label": "Elderly",
+      "aqiShift": 20,
+      "pm25Warn": 25,
+      "o3Warn": 75,
+      "no2Warn": 30
+    },
+    "asthma": {
+      "label": "Asthma-sensitive",
+      "aqiShift": 35,
+      "pm25Warn": 15,
+      "o3Warn": 60,
+      "no2Warn": 20
+    }
+  }
+}

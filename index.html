@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQI Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="shell">
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">AQI Intelligence Dashboard</p>
+        <h1>Turn cleaned AQI data into clear action.</h1>
+        <p class="lede">
+          Live trends, pollution source clues, kid-friendly definitions, and next-step advice for every air quality level.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <label class="file-btn">
+          Load daily CSV
+          <input id="dailyFile" type="file" accept=".csv,text/csv" hidden>
+        </label>
+        <label class="file-btn file-btn-secondary">
+          Load hourly CSV
+          <input id="hourlyFile" type="file" accept=".csv,text/csv" hidden>
+        </label>
+        <button id="retryLoad" class="ghost-btn" type="button">Retry auto-load</button>
+      </div>
+
+      <p id="loadStatus" class="status">Waiting for CSV data…</p>
+    </section>
+
+    <section class="card panel source-panel">
+      <div id="sourceRow" class="source-row">
+      </div>
+    </section>
+
+    <section class="card panel health-mode-panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Health Advisory Mode</p>
+          <h2>Stronger protection for sensitive groups</h2>
+        </div>
+      </div>
+      <div id="riskRow" class="chip-row risk-row">
+      </div>
+      <p id="riskSummary" class="insight-line">General mode is active. Switch to a sensitive group for stricter guidance.</p>
+    </section>
+
+    <section class="grid stats-grid">
+      <article class="card stat-card accent-aqi">
+        <p class="stat-label">Current AQI</p>
+        <div class="stat-value" id="currentAqi">--</div>
+        <p class="stat-meta" id="aqiLabel">No data loaded yet</p>
+      </article>
+      <article class="card stat-card">
+        <p class="stat-label">Main source today</p>
+        <div class="stat-value stat-value-sm" id="mainSource">--</div>
+        <p class="stat-meta">Based on pollutant ratios and thresholds</p>
+      </article>
+      <article class="card stat-card">
+        <p class="stat-label">Current category</p>
+        <div class="stat-value stat-value-sm" id="currentCategory">--</div>
+        <p class="stat-meta">From AQI US category bands</p>
+      </article>
+      <article class="card stat-card">
+        <p class="stat-label">What to do now</p>
+        <div class="stat-value stat-value-sm" id="actionNow">--</div>
+        <p class="stat-meta">Personalized guidance by AQI band</p>
+      </article>
+      <article class="card stat-card">
+        <p class="stat-label">Next step</p>
+        <div class="stat-value stat-value-sm" id="nextStep">--</div>
+        <p class="stat-meta">Short, practical action for the next few hours</p>
+      </article>
+    </section>
+
+    <section class="grid layout-grid">
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Trend</p>
+            <h2>Monthly AQI pattern</h2>
+          </div>
+          <div class="chip-row">
+            <button class="chip" data-chart="monthly">Monthly</button>
+            <button class="chip" data-chart="daily">Daily</button>
+          </div>
+        </div>
+        <div id="trendChart" class="chart"></div>
+        <p id="monthInsight" class="insight-line">Load monthly data to see the seasonal explanation.</p>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Forecast</p>
+            <h2>Near-term outlook</h2>
+          </div>
+        </div>
+        <div id="forecastChart" class="chart chart-small"></div>
+        <p id="forecastText" class="insight-line">A quick projection will appear after data loads.</p>
+      </article>
+
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">24-Hour View</p>
+            <h2>Recent hourly AQI trend</h2>
+          </div>
+        </div>
+        <div id="hourlyTrendChart" class="chart"></div>
+        <p id="hourlySummary" class="insight-line">Load hourly data to see the 24-hour trend summary.</p>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Distribution</p>
+            <h2>Day count by AQI category</h2>
+          </div>
+        </div>
+        <div id="categoryChart" class="chart chart-small"></div>
+      </article>
+
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Why AQI changed</p>
+            <h2>Driver summary</h2>
+          </div>
+        </div>
+        <div class="driver-grid">
+          <div class="driver-box">
+            <span>Season clue</span>
+            <strong id="seasonClue">--</strong>
+          </div>
+          <div class="driver-box">
+            <span>Health advisory</span>
+            <strong id="healthAdvice">--</strong>
+          </div>
+          <div class="driver-box">
+            <span>Weather influence</span>
+            <strong id="weatherInfluence">--</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Heatmap</p>
+            <h2>Pollutant relationships</h2>
+          </div>
+        </div>
+        <div id="heatmapChart" class="chart chart-small"></div>
+      </article>
+
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Year Comparison</p>
+            <h2>Same-day AQI across years</h2>
+          </div>
+        </div>
+        <div id="yoyChart" class="chart"></div>
+        <p id="yoySummary" class="insight-line">This panel compares the same calendar day across available years.</p>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Day vs Night</p>
+            <h2>When pollution peaks</h2>
+          </div>
+        </div>
+        <div class="driver-grid driver-grid-one">
+          <div class="driver-box">
+            <span>Day peak</span>
+            <strong id="dayPeak">--</strong>
+          </div>
+          <div class="driver-box">
+            <span>Day low</span>
+            <strong id="dayLow">--</strong>
+          </div>
+          <div class="driver-box">
+            <span>Night peak</span>
+            <strong id="nightPeak">--</strong>
+          </div>
+          <div class="driver-box">
+            <span>Night low</span>
+            <strong id="nightLow">--</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Daily Outlook</p>
+          <h2>AccuWeather-style AQI outlook cards</h2>
+        </div>
+      </div>
+      <div id="dailyOutlook" class="outlook-grid"></div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Kid-friendly guide</p>
+          <h2>Tap any pollutant for a simple explanation</h2>
+        </div>
+      </div>
+      <div class="pollutant-grid">
+        <button class="pollutant-pill" data-info="pm25">PM2.5</button>
+        <button class="pollutant-pill" data-info="pm10">PM10</button>
+        <button class="pollutant-pill" data-info="no2">NO2</button>
+        <button class="pollutant-pill" data-info="so2">SO2</button>
+        <button class="pollutant-pill" data-info="o3">O3</button>
+        <button class="pollutant-pill" data-info="co">CO</button>
+      </div>
+      <p id="pollutantInfo" class="insight-line">Choose a pollutant to see what it means in simple words.</p>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Recent data</p>
+          <h2>Latest daily records</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>AQI</th>
+              <th>PM2.5</th>
+              <th>PM10</th>
+              <th>NO2</th>
+              <th>SO2</th>
+              <th>CO</th>
+              <th>O3</th>
+              <th>Main source</th>
+            </tr>
+          </thead>
+          <tbody id="dataTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
